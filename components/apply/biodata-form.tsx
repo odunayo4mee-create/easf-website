@@ -1,4 +1,5 @@
 "use client";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -48,6 +49,18 @@ export default function BiodataForm({ data, onUpdate, onNext, onPrev }: Props) {
       nationality: data.nationality,
     },
   });
+
+  useEffect(() => {
+    if (data.fullName && !form.getValues("fullName")) {
+      form.setValue("fullName", data.fullName);
+    }
+    if (data.email && !form.getValues("email")) {
+      form.setValue("email", data.email);
+    }
+    if (data.phone && !form.getValues("phone")) {
+      form.setValue("phone", data.phone);
+    }
+  }, [data.fullName, data.email, data.phone, form]);
 
   const onSubmit = (formData: BiodataFormValues) => {
     onUpdate(formData);

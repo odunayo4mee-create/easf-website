@@ -6,6 +6,26 @@ export type FileMetadata = {
   url?: string;
 } | null;
 
+export const APPLICATION_FEE_CONFIG = {
+  admissionFormFee: 5000,
+  acceptanceFee: 20500,
+  totalFee: 25500,
+  description: "Admission Form (₦5,000) + Acceptance Fee (₦20,500)",
+};
+
+export type PaymentVerificationDetails = {
+  reference: string;
+  amount: number;
+  email: string;
+  fullName?: string;
+  phone?: string;
+  paidAt: string;
+  channel?: string;
+  currency?: string;
+  status: "verified" | "pending" | "failed";
+  paymentDescription?: string;
+};
+
 export type ApplicationData = {
   fullName: string;
   email: string;
@@ -24,6 +44,11 @@ export type ApplicationData = {
   essays: string[];
   passportPhoto: FileMetadata;
   academicResults: FileMetadata;
+  paymentReference?: string;
+  paymentAmount?: number;
+  paymentDate?: string;
+  paymentStatus?: "verified" | "pending" | "failed";
+  paymentDescription?: string;
 };
 
 export const defaultApplicationData: ApplicationData = {
@@ -44,6 +69,11 @@ export const defaultApplicationData: ApplicationData = {
   essays: Array(6).fill(""),
   passportPhoto: null,
   academicResults: null,
+  paymentReference: "",
+  paymentAmount: 0,
+  paymentDate: "",
+  paymentStatus: "pending",
+  paymentDescription: "",
 };
 
 export type BiodataFormValues = Pick<

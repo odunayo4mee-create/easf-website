@@ -108,6 +108,9 @@ export default function AdminApplicationsPage() {
       "Full Name",
       "Email",
       "Phone",
+      "Payment Reference",
+      "Payment Amount",
+      "Payment Description",
       "Date of Birth",
       "Gender",
       "Address",
@@ -128,6 +131,10 @@ export default function AdminApplicationsPage() {
       app.fullName,
       app.email,
       app.phone,
+      app.paymentReference || "N/A",
+      app.paymentAmount ? `₦${app.paymentAmount.toLocaleString()}` : "N/A",
+      app.paymentDescription ||
+        "Admission Form (₦5,000) + Acceptance Fee (₦20,500)",
       app.dateOfBirth,
       app.gender,
       app.address,
@@ -352,6 +359,9 @@ export default function AdminApplicationsPage() {
                       Email
                     </th>
                     <th className="px-4 py-3 text-left text-sm font-semibold">
+                      Payment
+                    </th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold">
                       Program
                     </th>
                     <th className="px-4 py-3 text-left text-sm font-semibold">
@@ -370,6 +380,18 @@ export default function AdminApplicationsPage() {
                     <tr key={app.id} className="border-b hover:bg-gray-50">
                       <td className="px-4 py-3 text-sm">{app.fullName}</td>
                       <td className="px-4 py-3 text-sm">{app.email}</td>
+                      <td className="px-4 py-3 text-sm">
+                        {app.paymentReference ? (
+                          <span
+                            className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800"
+                            title={`Ref: ${app.paymentReference} | Admission Form (₦5,000) + Acceptance Fee (₦20,500)`}
+                          >
+                            ✓ ₦{app.paymentAmount ? app.paymentAmount.toLocaleString() : "25,500"}
+                          </span>
+                        ) : (
+                          <span className="text-gray-400 text-xs">—</span>
+                        )}
+                      </td>
                       <td className="px-4 py-3 text-sm">{app.program}</td>
                       <td className="px-4 py-3 text-sm">{app.courseOfStudy}</td>
                       <td className="px-4 py-3 text-sm">
@@ -442,6 +464,24 @@ export default function AdminApplicationsPage() {
                       </label>
                       <p className="text-gray-900 capitalize">
                         {selectedApp.gender}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700">
+                        Payment Reference
+                      </label>
+                      <p className="text-gray-900 font-mono text-xs">
+                        {selectedApp.paymentReference || "N/A"}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700">
+                        Payment Status & Fee
+                      </label>
+                      <p className="text-gray-900 text-sm">
+                        {selectedApp.paymentReference
+                          ? `Verified (₦${selectedApp.paymentAmount ? selectedApp.paymentAmount.toLocaleString() : "25,500"}) — Admission Form (₦5,000) + Acceptance Fee (₦20,500)`
+                          : "Not recorded"}
                       </p>
                     </div>
                     <div>

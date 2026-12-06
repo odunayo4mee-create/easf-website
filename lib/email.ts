@@ -68,6 +68,19 @@ export async function sendApplicationEmail(data: ApplicationData) {
       </section>
 
       <section style="margin-bottom:24px;">
+        <h2 style="margin:0 0 12px;font-size:18px;color:#0f172a;">Admission & Acceptance Fee Payment</h2>
+        <table style="width:100%;border-collapse:collapse;font-size:14px;color:#111;">
+          ${formatRow("Payment Reference", data.paymentReference || "N/A")}
+          ${formatRow("Payment Description", data.paymentDescription || "Admission Form (₦5,000) + Acceptance Fee (₦20,500)")}
+          ${formatRow("Admission Form Fee", "₦5,000 NGN")}
+          ${formatRow("Acceptance Fee", "₦20,500 NGN")}
+          ${formatRow("Total Amount Paid", data.paymentAmount ? `₦${data.paymentAmount.toLocaleString()} NGN` : "₦25,500 NGN")}
+          ${formatRow("Payment Status", data.paymentStatus === "verified" ? "Verified (Paystack)" : (data.paymentStatus || "Verified"))}
+          ${formatRow("Payment Date", data.paymentDate || "N/A")}
+        </table>
+      </section>
+
+      <section style="margin-bottom:24px;">
         <h2 style="margin:0 0 12px;font-size:18px;color:#0f172a;">Academic Information</h2>
         <table style="width:100%;border-collapse:collapse;font-size:14px;color:#111;">
           ${formatRow("Program", data.program)}

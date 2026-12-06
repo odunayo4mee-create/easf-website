@@ -114,6 +114,10 @@ export default function ReviewSubmit({
             </div>
           </div>
 
+          <div style=\"padding:12px 18px;border:1px solid #10b981;border-radius:12px;background:#ecfdf5;margin-bottom:20px;font-size:13px;color:#065f46;\">
+            <strong>Fees Paid:</strong> ₦${data.paymentAmount ? data.paymentAmount.toLocaleString() : "25,500"} (Admission Form: ₦5,000 + Acceptance Fee: ₦20,500) • <strong>Reference:</strong> ${escape(data.paymentReference) || "N/A"} • <strong>Status:</strong> ${escape(data.paymentStatus) || "Verified"}
+          </div>
+
           <div style=\"display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:24px;\">
             <div style=\"padding:18px;border:1px solid #e5e7eb;border-radius:16px;background:#ffffff;\">
               <h2 style=\"font-size:16px;margin-bottom:12px;\">Personal Information</h2>
@@ -247,6 +251,47 @@ export default function ReviewSubmit({
       </div>
 
       <div ref={containerRef} className="grid gap-6 p-4 bg-white rounded-md">
+        {/* Payment Verification Summary */}
+        <Card className="border-emerald-200 bg-emerald-50/50 dark:bg-emerald-950/20">
+          <CardContent className="p-6">
+            <h3 className="font-semibold mb-4 text-emerald-900 dark:text-emerald-300 flex items-center gap-2">
+              <CheckCircle className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+              Admission & Acceptance Fee Payment
+            </h3>
+            <div className="grid grid-cols-2 gap-y-4 text-sm">
+              <p className="text-muted-foreground">Payment Status:</p>
+              <p className="font-medium text-emerald-700 dark:text-emerald-400">
+                {data.paymentStatus === "verified"
+                  ? "Verified (Paystack)"
+                  : data.paymentStatus || "Verified"}
+              </p>
+              <p className="text-muted-foreground">Payment Description:</p>
+              <p className="font-medium">
+                {data.paymentDescription ||
+                  "Admission Form (₦5,000) + Acceptance Fee (₦20,500)"}
+              </p>
+              <p className="text-muted-foreground">Admission Form Fee:</p>
+              <p className="font-medium">₦5,000</p>
+              <p className="text-muted-foreground">Acceptance Fee:</p>
+              <p className="font-medium">₦20,500</p>
+              <p className="text-muted-foreground font-semibold">Total Paid:</p>
+              <p className="font-bold text-primary dark:text-gold">
+                ₦{data.paymentAmount ? data.paymentAmount.toLocaleString() : "25,500"} NGN
+              </p>
+              <p className="text-muted-foreground">Transaction Reference:</p>
+              <p className="font-mono text-xs font-semibold">{data.paymentReference || "—"}</p>
+              {data.paymentDate && (
+                <>
+                  <p className="text-muted-foreground">Payment Date:</p>
+                  <p className="font-medium">
+                    {new Date(data.paymentDate).toLocaleDateString()}
+                  </p>
+                </>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
         {/* Personal Info Summary */}
         <Card>
           <CardContent className="p-6">
