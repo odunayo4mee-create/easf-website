@@ -213,6 +213,7 @@ All supported environment variables are documented in [`.env.example`](./.env.ex
 | `EMAIL_USER` | SMTP sender email (e.g. Gmail address) | Yes | — |
 | `EMAIL_PASS` | SMTP application password | Yes | — |
 | `EMAIL_TO` | Recipient email for application submissions | Yes | — |
+| `ADMIN_PASSWORD` | Server-side password for accessing the `/admin` portal | Yes (prod) | `admin123` (dev) |
 
 > 💡 **Development Note**: In non-production environments (`NODE_ENV !== "production"`), if `PAYSTACK_SECRET_KEY` is not configured in `.env.local`, the payment gate runs in **simulation/demo mode** so you can test locally without live billing. In production, missing Paystack keys will safely block payment initialization and verification.
 
@@ -239,7 +240,7 @@ Before going live, configure your Paystack Dashboard (**Settings → API Keys & 
 The admin interface is accessible at `/admin`.
 
 1. Navigate to `/admin`.
-2. Enter the admin password configured in `NEXT_PUBLIC_ADMIN_PASSWORD` (default: `admin123`).
+2. Enter the admin password configured in `ADMIN_PASSWORD` (default in development: `admin123`).
 3. You can:
    - Filter applicants by scholarship program or submission date range.
    - Inspect applicant biodata, essays, and uploaded credentials.
@@ -257,8 +258,9 @@ The admin interface is accessible at `/admin`.
 | `POST` | `/api/paystack/webhook` | Receives signed Paystack `charge.success` webhook events (`x-paystack-signature`) |
 | `POST` | `/api/upload` | Uploads an image or document to Cloudinary and returns secure URL |
 | `POST` | `/api/applications` | Validates payment reference, saves application to Firestore, and sends emails |
-| `GET` | `/api/admin/applications` | Fetches all submitted applications (for admin view) |
-| `POST` | `/api/admin/applications/export` | Generates a binary Excel spreadsheet of selected applications |
+| `GET`, `POST`, `DELETE` | `/api/admin/auth` | Checks, creates, or clears the `httpOnly` admin session cookie |
+| `GET` | `/api/admin/applications` | Fetches all submitted applications (requires admin session) |
+| `POST` | `/api/admin/applications/export` | Generates a binary Excel spreadsheet (requires admin session) |
 
 ---
 

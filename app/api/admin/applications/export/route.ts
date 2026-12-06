@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import * as XLSX from "xlsx";
 import type { ApplicationData } from "@/types/application-types";
 import { questions } from "@/lib/data";
+import { isAdminAuthenticated } from "@/lib/admin-auth";
 
 interface ApplicationWithId extends ApplicationData {
   id: string;
@@ -10,6 +11,13 @@ interface ApplicationWithId extends ApplicationData {
 
 export async function POST(request: Request) {
   try {
+    if (!(await isAdminAuthenticated())) {
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401 },
+      );
+    }
+
     const applications = (await request.json()) as ApplicationWithId[];
 
     if (!applications || applications.length === 0) {

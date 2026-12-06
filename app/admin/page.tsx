@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { ApplicationData } from "@/types/application-types";
@@ -11,15 +11,12 @@ interface ApplicationWithId extends ApplicationData {
   createdAt?: string;
 }
 
-const ADMIN_PASSWORD = process.env.NEXT_PUBLIC_ADMIN_PASSWORD || "admin123";
-
 export default function AdminApplicationsPage() {
   const [authenticated, setAuthenticated] = useState(false);
+  const [authChecking, setAuthChecking] = useState(true);
+  const [authSubmitting, setAuthSubmitting] = useState(false);
   const [password, setPassword] = useState("");
   const [applications, setApplications] = useState<ApplicationWithId[]>([]);
-  const [filteredApplications, setFilteredApplications] = useState<
-    ApplicationWithId[]
-  >([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedApp, setSelectedApp] = useState<ApplicationWithId | null>(
@@ -38,22 +35,16 @@ export default function AdminApplicationsPage() {
     new Set(applications.map((app) => app.program).filter(Boolean)),
   ).sort();
 
-  const handleAuth = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (password === ADMIN_PASSWORD) {
-      setAuthenticated(true);
-      setError(null);
-      fetchApplications();
-    } else {
-      setError("Invalid password");
-      setPassword("");
-    }
-  };
-
-  const fetchApplications = async () => {
+  const fetchApplications = useCallback(async () => {
     try {
       setLoading(true);
       const res = await fetch("/api/admin/applications");
+      if (res.status === 401) {
+        setAuthenticated(false);
+        setApplications([]);
+        setError("Session expired. Please log in again.");
+        return;
+      }
       const json = await res.json();
 
       if (!json.success) {
@@ -61,16 +52,78 @@ export default function AdminApplicationsPage() {
       }
 
       setApplications(json.applications);
-      setFilteredApplications(json.applications);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unknown error");
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const checkSession = async () => {
+      try {
+        const res = await fetch("/api/admin/auth");
+        const json = await res.json();
+        if (active && json.authenticated) {
+          setAuthenticated(true);
+          void fetchApplications();
+        }
+      } catch {
+        // Ignore session check failure; login form remains shown
+      } finally {
+        if (active) setAuthChecking(false);
+      }
+    };
+
+    const timer = setTimeout(() => {
+      void checkSession();
+    }, 0);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [fetchApplications]);
+
+  const handleAuth = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthSubmitting(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/admin/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      const json = await res.json();
+
+      if (!res.ok || !json.success) {
+        setError(json.error || "Invalid password");
+        setPassword("");
+        return;
+      }
+
+      setAuthenticated(true);
+      setPassword("");
+      await fetchApplications();
+    } catch {
+      setError("Failed to verify password. Please try again.");
+    } finally {
+      setAuthSubmitting(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    await fetch("/api/admin/auth", { method: "DELETE" }).catch(() => {});
+    setAuthenticated(false);
+    setApplications([]);
+    setPassword("");
+    setError(null);
   };
 
   // Apply filters
-  useEffect(() => {
+  const filteredApplications = useMemo(() => {
     let filtered = applications;
 
     if (programFilter) {
@@ -98,7 +151,7 @@ export default function AdminApplicationsPage() {
       });
     }
 
-    setFilteredApplications(filtered);
+    return filtered;
   }, [applications, programFilter, startDate, endDate, statusFilter]);
 
   const downloadCSV = () => {
@@ -184,6 +237,11 @@ export default function AdminApplicationsPage() {
         body: JSON.stringify(filteredApplications),
       });
 
+      if (response.status === 401) {
+        setAuthenticated(false);
+        setError("Session expired. Please log in again.");
+        return;
+      }
       if (!response.ok) throw new Error("Export failed");
 
       const blob = await response.blob();
@@ -200,6 +258,14 @@ export default function AdminApplicationsPage() {
     }
   };
 
+  if (authChecking) {
+    return (
+      <div className="min-h-screen bg-linear-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
+        <div className="text-gray-600 font-medium">Checking admin session...</div>
+      </div>
+    );
+  }
+
   if (!authenticated) {
     return (
       <div className="min-h-screen bg-linear-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
@@ -215,12 +281,13 @@ export default function AdminApplicationsPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter admin password"
+                disabled={authSubmitting}
                 className="w-full"
               />
             </div>
             {error && <div className="text-red-600 text-sm mb-4">{error}</div>}
-            <Button type="submit" className="w-full">
-              Login
+            <Button type="submit" className="w-full" disabled={authSubmitting}>
+              {authSubmitting ? "Verifying..." : "Login"}
             </Button>
           </form>
         </div>
@@ -253,11 +320,7 @@ export default function AdminApplicationsPage() {
             </Button>
             <Button
               variant="outline"
-              onClick={() => {
-                setAuthenticated(false);
-                setApplications([]);
-                setPassword("");
-              }}
+              onClick={handleLogout}
             >
               Logout
             </Button>

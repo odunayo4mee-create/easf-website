@@ -1,8 +1,16 @@
 import { NextResponse } from "next/server";
 import { firestore } from "@/lib/firebase";
+import { isAdminAuthenticated } from "@/lib/admin-auth";
 
 export async function GET() {
   try {
+    if (!(await isAdminAuthenticated())) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 },
+      );
+    }
+
     const db = firestore;
 
     const applicationsRef = db.collection("applications");
